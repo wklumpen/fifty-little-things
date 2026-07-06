@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fifty Little Things — A Menu for the Busy Person</title>
+<meta name="description" content="A political action checklist, served course by course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F1ECDE;
+    --paper-dim: #E8E1CE;
+    --ink: #22261E;
+    --ink-soft: #4b4f43;
+    --red: #C64536;
+    --teal: #2E6B62;
+    --rule: rgba(34,38,30,0.18);
+    --shadow: rgba(34,38,30,0.14);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Lora', serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* subtle paper texture via layered radial noise */
+  body::before{
+    content:"";
+    position: fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      radial-gradient(rgba(34,38,30,0.035) 1px, transparent 1px);
+    background-size: 3px 3px;
+    z-index: 0;
+  }
+
+  .wrap{
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    text-align:center;
+    padding: 64px 0 32px;
+    position: relative;
+  }
+
+  .stamp{
+    display:inline-block;
+    border: 2.5px solid var(--red);
+    color: var(--red);
+    font-family: 'Special Elite', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 999px;
+    transform: rotate(-4deg);
+    margin-bottom: 22px;
+    opacity: 0.9;
+  }
+
+  h1{
+    font-family: 'Special Elite', monospace;
+    font-weight: 400;
+    font-size: clamp(28px, 6vw, 44px);
+    letter-spacing: 1px;
+    margin: 0 0 10px;
+    line-height: 1.15;
+  }
+
+  header .sub{
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 17px;
+    margin: 0 0 6px;
+  }
+
+  header .note{
+    font-family: 'Special Elite', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  /* ---------- Sticky course nav ---------- */
+  nav{
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--paper);
+    border-bottom: 1.5px solid var(--ink);
+    padding: 12px 0;
+    margin-bottom: 8px;
+  }
+
+  nav .scroller{
+    display:flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  nav .scroller::-webkit-scrollbar{ display:none; }
+
+  nav a{
+    font-family: 'Special Elite', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 6px 12px;
+    white-space: nowrap;
+    border-right: 1px solid var(--rule);
+  }
+  nav .scroller a:last-child{ border-right: none; }
+  nav a:hover, nav a:focus-visible{ color: var(--red); }
+
+  /* ---------- Course sections ---------- */
+  .course{
+    padding: 48px 0 8px;
+    border-bottom: 1px solid var(--rule);
+    scroll-margin-top: 56px;
+  }
+  .course:last-of-type{ border-bottom: none; }
+
+  .course-head{
+    text-align:center;
+    margin-bottom: 30px;
+  }
+
+  .course-number{
+    font-family:'Special Elite', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--teal);
+    text-transform: uppercase;
+    display:block;
+    margin-bottom: 6px;
+  }
+
+  .course-head h2{
+    font-family: 'Special Elite', monospace;
+    font-weight: 400;
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin: 0 0 8px;
+  }
+
+  .course-head p{
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 15px;
+    margin: 0;
+    max-width: 46ch;
+    margin-inline: auto;
+  }
+
+  /* ---------- Menu items ---------- */
+  ul.items{ list-style:none; margin:0; padding:0; }
+
+  .item{
+    border-top: 1px dotted var(--rule);
+    padding: 4px 0;
+  }
+  .item:first-child{ border-top: none; }
+
+  .item summary{
+    list-style: none;
+    cursor: pointer;
+    display:flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 14px 4px;
+    outline-offset: 3px;
+  }
+  .item summary::-webkit-details-marker{ display:none; }
+
+  .item summary:hover .dish-name,
+  .item summary:focus-visible .dish-name{ color: var(--red); }
+
+  .checkbox{
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    border: 1.6px solid var(--ink);
+    border-radius: 3px;
+    margin-top: 3px;
+    position: relative;
+    transition: transform .15s ease;
+  }
+  .item[open] .checkbox{
+    background: var(--red);
+    border-color: var(--red);
+    transform: rotate(-6deg);
+  }
+  .item[open] .checkbox::after{
+    content:"";
+    position:absolute;
+    left: 4px; top: 0px;
+    width: 5px; height: 10px;
+    border: solid var(--paper);
+    border-width: 0 2px 2px 0;
+    transform: rotate(35deg);
+  }
+
+  .name-row{
+    flex:1;
+    display:flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .dish-name{
+    font-weight: 600;
+    font-size: 16.5px;
+    transition: color .15s ease;
+  }
+
+  .dots{
+    flex:1;
+    border-bottom: 1px dotted var(--rule);
+    margin-bottom: 5px;
+    min-width: 20px;
+  }
+
+  .chevron{
+    font-family:'Special Elite', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    flex: 0 0 auto;
+    align-self: center;
+  }
+  .item[open] .chevron{ color: var(--red); }
+  .chevron::before{ content: "＋"; }
+  .item[open] .chevron::before{ content: "－"; }
+
+  .item .desc{
+    padding: 0 4px 18px 46px;
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 58ch;
+  }
+
+  .badge{
+    display:inline-block;
+    font-family:'Special Elite', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid var(--red);
+    border-radius: 3px;
+    padding: 2px 6px;
+    margin-top: 8px;
+    transform: rotate(-2deg);
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    text-align: center;
+    padding-top: 56px;
+  }
+  footer .stamp{ margin-bottom: 18px; }
+  footer p{
+    color: var(--ink-soft);
+    font-size: 14px;
+    max-width: 50ch;
+    margin: 0 auto 6px;
+    font-style: italic;
+  }
+
+  #toast{
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 12px);
+    background: var(--ink);
+    color: var(--paper);
+    font-family:'Special Elite', monospace;
+    font-size: 12px;
+    letter-spacing: .5px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 10;
+  }
+  #toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+  .share-btn{
+    font-family: 'Special Elite', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--teal);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  .share-btn:hover{ background: var(--red); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="stamp">Take Action</span>
+    <h1>Fifty Little Things<br>You Can Do</h1>
+    <p class="sub">A political checklist for the busy person, served course by course.</p>
+    <p class="note">Take what fits your appetite. Come back for seconds.</p>
+  </header>
+
+  <nav aria-label="Menu courses">
+    <div class="scroller">
+      <a href="#starters">Starters</a>
+      <a href="#soups">Soups &amp; Salads</a>
+      <a href="#shared">Shared Plates</a>
+      <a href="#mains">Mains</a>
+      <a href="#dessert">Dessert</a>
+      <a href="#togo">To Go</a>
+    </div>
+  </nav>
+
+  <!-- STARTERS -->
+  <section class="course" id="starters">
+    <div class="course-head">
+      <span class="course-number">Course One</span>
+      <h2>Starters</h2>
+      <p>Light bites. Low commitment, high visibility.</p>
+    </div>
+    <ul class="items">
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Wear the Colours</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Support the issues and causes you care about, and wear it — t-shirts, buttons, pins — in everyday life. Small, constant, visible.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Pin It On</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Get a button or sticker for your water bottle, laptop, coat, or backpack. Find a way to be seen while you're out and about.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Fly the Flag</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">At home, or at your business if you're able. Visible support matters.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Put Up the Sign</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Take the leap — you'll be surprised how many neighbours decide to put one up too.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Paper the Board</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Put up posters on communal message boards — residences, businesses, community spaces. Advocacy organizations often have materials ready to share, so just reach out.</div>
+      </details></li>
+    </ul>
+  </section>
+
+  <!-- SOUPS & SALADS -->
+  <section class="course" id="soups">
+    <div class="course-head">
+      <span class="course-number">Course Two</span>
+      <h2>Soups &amp; Salads</h2>
+      <p>Something to warm you up — online, and in your own head.</p>
+    </div>
+    <ul class="items">
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Like, Share, Comment</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">On stories online that reflect how you feel. Connecting the story to your own experience earns it a place on the specials board.<span class="badge">Bonus points</span></div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Subscribe</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Sign up for a mailing list or newsletter. Keep up to date with what's happening.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Write Your MLA</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">A letter or email — specific or general. It helps you articulate your own thoughts, and reminds their office who they represent (hint: it's you).</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Join a Campaign</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Find an active email campaign on an issue you care about, or start your own. Invite friends and family — makes a fine dinner-party activity.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Follow the Feed</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Follow parties, candidates, and advocates on social media. Builds their numbers and keeps you informed of what's coming up.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Boost the Morale</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">A genuine "Great idea!" or "Thanks for sharing" helps the algorithm — and the person behind it.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Convince Yourself</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Actively put into words exactly what you want, and what causes the negative feelings you have about politics. If you can say it to yourself, you can say it to anyone.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Read Up</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Trusted news sources, experts on Substack, reputable non-fiction. If you're not sure where to start, ask people you trust for recommendations.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Pick Your Battles</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">One or two issues, not all of them. Focus beats overwhelm.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Start a Book Club</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Read and discuss non-fiction books related to your top issues.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Policy of the Month</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Same idea as a book club, but the "book" is a policy issue you pick, read up on, and discuss together.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Learn &amp; Share</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">What's happening, why it matters, what current policy is here and elsewhere, and what still needs to be done. Facts only.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Ask for Sources</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">When you hear divisive language or negative characterizations, ask "Where did you hear that?" and "What makes you think that?" Be ready to name your own sources too.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Know Both Sides</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Others won't agree with you. Knowing why can help you talk about the deeper issues — to each other, not past each other.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Show Up Locally</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Attend local meetings — community associations, town or city council, even Question Period, online or in person. Find out what's being discussed and who's doing the talking.</div>
+      </details></li>
+    </ul>
+  </section>
+
+  <!-- SHARED PLATES -->
+  <section class="course" id="shared">
+    <div class="course-head">
+      <span class="course-number">Course Three</span>
+      <h2>Shared Plates</h2>
+      <p>Best enjoyed with company — know what's on the table, then pull up more chairs.</p>
+    </div>
+    <ul class="items">
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Know Your Skills</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Write down a list of your skills, abilities, and any constraints you have. Makes it easier to find opportunities that fit what you can actually do.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Know Your Resources</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Time and money are key, but so are a vehicle, folding tables and chairs, or party and event supplies. List what you could contribute.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Enlist a Friend</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">You'll have way more fun and be more effective. Someone you know by your side will also make you more daring.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Dinner &amp; Politics</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Have dinner with friends and talk about what you want government to do. Simpler and more concrete is better — stay positive, and say what you want rather than what you don't.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Find Your People</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Reach out to others who face similar constraints to yours. With greater numbers you might reduce those constraints — a couple hours of shared childcare can free up a whole rally.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">"Talk to Me About..." Party</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Invite friends and family, and have everyone write a topic or issue on their nametag. A whole room of conversations, all at once.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Look Sideways</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Consider communities you're part of that aren't politically engaged yet — your gym buddies, your paint-night friends, the volunteer group at the senior's home — and talk to them about what matters to you.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Put It on the Calendar</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Add a political activity or check-in to your to-do list or calendar, so you remind yourself.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Ten Minutes a Day</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Set aside ten to fifteen minutes each day to engage with a story or issue, or to reach out to someone about a cause you care about.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Coffee Run</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Offer a coffee or treat drop-off for on-site volunteers, especially if you're stopping by the shop anyway. Keeping volunteer morale high is key.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Take a Walk</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Learn where support for certain issues lives in your neighbourhood by keeping track of signs, flags, and other indicators.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Vote With Your Dollars</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Support local businesses, organizations, and individuals who may be struggling as a result of policy or divisive commentary.</div>
+      </details></li>
+    </ul>
+  </section>
+
+  <!-- MAINS -->
+  <section class="course" id="mains">
+    <div class="course-head">
+      <span class="course-number">Course Four</span>
+      <h2>Mains</h2>
+      <p>The substantial stuff — showing up, chipping in, and pitching in on a campaign.</p>
+    </div>
+    <ul class="items">
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Sign a Petition</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Find out what's available and reach out to a petitioner, or find a place to meet them to sign.<span class="badge">Pairs well with a friend</span></div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Canvass for Signatures</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Become a canvasser for a petition. Commit to yourself that you'll gather five signatures.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Attend a Rally</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Attend a rally or march. Or, if the timing doesn't work, make a sign for someone who will be going.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Volunteer Behind the Scenes</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Find a local campaign or constituency office and help with small administrative tasks that can be done from anywhere — data entry, phone calls, emails, addressing envelopes.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Find Your Organization</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Find one or two organizations that align with your values and priorities, ideally doing advocacy work. Reach out and see how you can help support them — see "Know Your Skills."<span class="badge">Bonus points</span></div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Help Run an Event</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Political parties and advocacy organizations often need volunteers day-of and in the lead-up to an event. Offer to help, even if it's just collecting silent-auction items or folding napkins.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Donate</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Money or materials, to a political party, an individual campaign, or an advocacy organization. Every little bit helps them do their work better.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Clear Out the Closet</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Declutter your space. Something not useful to you — paper products, silent-auction items, office or party supplies — might be exactly what a campaign or advocacy group needs.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Attend a Launch</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Attend a campaign launch for a candidate you support, or one you're considering supporting.<span class="badge">Pairs well with a friend</span></div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Put Up Signs</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Volunteer to put up campaign signs. Usually this can happen at any time of day, though you may need to arrange to pick up materials.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Drop Some Literature</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Volunteer for literature drops in your neighbourhood — a great excuse to get outside and finally finish that podcast episode. Can be done at any time of day.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Ride Along</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Offer to accompany a volunteer while they're out in the community. A good way to get your feet wet, and good for keeping morale high, too.</div>
+      </details></li>
+    </ul>
+  </section>
+
+  <!-- DESSERT -->
+  <section class="course" id="dessert">
+    <div class="course-head">
+      <span class="course-number">Course Five</span>
+      <h2>Dessert</h2>
+      <p>Get out the vote — the sweet finish.</p>
+    </div>
+    <ul class="items">
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Know the Rules</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Learn about voting eligibility and ID requirements. Help your neighbours, friends, and family understand what they'll need on voting day.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Make a Plan</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Where will they vote, when will they go, what will they bring, will they need a ride or can they walk, would childcare help? Help your neighbours, friends, and family make a plan.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Offer a Ride</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Offer to help someone get to their voting station during advance voting days or on election day. Remember, you can vote at the Returning Office too — worth double-checking the rules where you live.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Check Your Registration</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Make sure you're registered to vote. It'll make voting day go much more smoothly.</div>
+      </details></li>
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Check Theirs Too</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Make sure your friends, family, and neighbours are registered to vote and on the list of electors.</div>
+      </details></li>
+    </ul>
+  </section>
+
+  <!-- TO GO -->
+  <section class="course" id="togo">
+    <div class="course-head">
+      <span class="course-number">To Go</span>
+      <h2>Take One For The Table</h2>
+      <p>The last course is for sharing.</p>
+    </div>
+    <ul class="items">
+      <li class="item"><details>
+        <summary><span class="checkbox"></span><span class="name-row"><span class="dish-name">Share This List</span><span class="dots"></span><span class="chevron"></span></span></summary>
+        <div class="desc">Seriously — share it. If you can only do two things yourself, but two of your friends each do two things too, that's six things done. Pass it on.</div>
+      </details></li>
+    </ul>
+    <div style="text-align:center; margin-top: 8px;">
+      <button class="share-btn" id="shareBtn">Share This Menu</button>
+    </div>
+  </section>
+
+  <footer>
+    <span class="stamp">Menu Subject to Change</span>
+    <p>Compiled with care, in no particular order of importance. Take what you need — there's always room for one more at the table.</p>
+  </footer>
+
+</div>
+
+<div id="toast">Link copied</div>
+
+<script>
+  const btn = document.getElementById('shareBtn');
+  const toast = document.getElementById('toast');
+  btn.addEventListener('click', async () => {
+    const url = window.location.href;
+    try{
+      if(navigator.share){
+        await navigator.share({ title: 'Fifty Little Things You Can Do', url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+    } catch(e){
+      try{ await navigator.clipboard.writeText(url); } catch(_e){}
+    }
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  });
+</script>
+
+</body>
+</html>
